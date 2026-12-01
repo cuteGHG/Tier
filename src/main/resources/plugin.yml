@@ -1,0 +1,7 @@
+name: Tier
+version: 1.0.0
+main: de.cuteghg.tier.TierPlugin
+api-version: '1.21'
+softdepend: [PlaceholderAPI]
+description: Shows a player's best MCTiers rank with PlaceholderAPI.
+author: cuteGHG

@@ -1,0 +1,23 @@
+# MCTiers API v1. The API key is optional; leave empty for public access.
+api:
+  base-url: "https://mctiers.asia/api/v1"
+  api-key: ""
+  refresh-seconds: 300
+
+# Icons are emitted as text by PlaceholderAPI. Use glyphs supported by your
+# server's Minecraft font/resource pack.
+mode-icons:
+  sword: "⚔"
+  axe: "🪓"
+  crystal: "✧"
+  uhc: "♥"
+  nethop: "⚗"
+  nethpot: "⚗"
+  pot: "⚗"
+  mace: "✦"
+  vanilla: "▣"
+  smp: "▣"
+  ltm: "★"
+
+# Return this when the player has no MCTiers tier.
+no-rank: ""
