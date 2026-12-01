@@ -181,7 +181,7 @@ public final class TierPlugin extends JavaPlugin implements Listener {
 
         @Override
         public String getVersion() {
-            return getPluginMeta().getVersion();
+            return getDescription().getVersion();
         }
 
         @Override
