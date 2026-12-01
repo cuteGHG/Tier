@@ -22,9 +22,10 @@ without a recognized tier returns the configured `no-rank` value.
 
 ## Install
 
-Build with `mvn package`, then copy `target/tier-1.0.0.jar` to the server's
-`plugins` directory. Install PlaceholderAPI and restart the server. Configure
-the API URL, optional API key, refresh interval, and mode icons in
+Download [Tier-1.0.0.jar](https://github.com/cuteGHG/Tier/raw/refs/heads/main/dist/Tier-1.0.0.jar)
+or build with `mvn package`, then copy the JAR to the server's `plugins`
+directory. Install PlaceholderAPI and restart the server. Configure the API
+URL, optional API key, refresh interval, and mode icons in
 `plugins/Tier/config.yml`.
 
 The tier selector recognizes MCTiers' `HT1`–`HT5` and `LT1`–`LT5` values and
