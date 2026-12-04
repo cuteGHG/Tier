@@ -1,0 +1,18 @@
+name: Publish plugin release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Publish JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.1.0 dist/Tier-1.1.0.jar --title "Tier 1.1.0" --notes "MCTiers API v2 support and PlaceholderAPI tier placeholders."
