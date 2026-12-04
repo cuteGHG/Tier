@@ -69,8 +69,15 @@ public final class TierPlugin extends JavaPlugin implements Listener {
     }
 
     private void loadSettings() {
-        apiBaseUrl = getConfig().getString("api.base-url", "https://mctiers.asia/api/v1")
+        String configuredBaseUrl = getConfig().getString("api.base-url", "https://mctiers.com/api/v2")
                 .replaceAll("/+$", "");
+        if (configuredBaseUrl.equalsIgnoreCase("https://mctiers.asia/api/v1")) {
+            configuredBaseUrl = "https://mctiers.com/api/v2";
+            getConfig().set("api.base-url", configuredBaseUrl);
+            saveConfig();
+            getLogger().info("Updated the MCTiers API URL to v2.");
+        }
+        apiBaseUrl = configuredBaseUrl;
         apiKey = getConfig().getString("api.api-key", "").trim();
         refreshSeconds = Math.max(30, getConfig().getInt("api.refresh-seconds", 300));
         noRank = getConfig().getString("no-rank", "");
@@ -108,12 +115,13 @@ public final class TierPlugin extends JavaPlugin implements Listener {
 
     private TierParser.BestTier fetchBestTier(String playerName) throws IOException {
         String encodedName = URLEncoder.encode(playerName, StandardCharsets.UTF_8);
-        URI uri = URI.create(apiBaseUrl + "/players/" + encodedName);
+        URI uri = URI.create(apiBaseUrl + "/profile/by-name/" + encodedName);
         HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
         connection.setRequestMethod("GET");
         connection.setConnectTimeout((int) TimeUnit.SECONDS.toMillis(5));
         connection.setReadTimeout((int) TimeUnit.SECONDS.toMillis(5));
         connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("User-Agent", "Tier/1.1.0 (Paper plugin)");
         if (!apiKey.isEmpty()) {
             connection.setRequestProperty("X-API-Key", apiKey);
         }
@@ -124,7 +132,9 @@ public final class TierPlugin extends JavaPlugin implements Listener {
                 return null;
             }
             if (status < 200 || status >= 300) {
-                throw new IOException("MCTiers returned HTTP " + status);
+                String responseBody = readErrorBody(connection);
+                throw new IOException("MCTiers returned HTTP " + status
+                        + (responseBody.isBlank() ? "" : ": " + responseBody));
             }
 
             try (InputStream input = connection.getInputStream()) {
@@ -134,6 +144,17 @@ public final class TierPlugin extends JavaPlugin implements Listener {
             }
         } finally {
             connection.disconnect();
+        }
+    }
+
+    private static String readErrorBody(HttpURLConnection connection) throws IOException {
+        InputStream errorStream = connection.getErrorStream();
+        if (errorStream == null) {
+            return "";
+        }
+        try (InputStream input = errorStream) {
+            byte[] body = input.readNBytes(1024);
+            return new String(body, StandardCharsets.UTF_8).replaceAll("\\s+", " ").trim();
         }
     }
 

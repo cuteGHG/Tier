@@ -1,6 +1,6 @@
-# MCTiers API v1. The API key is optional; leave empty for public access.
+# MCTiers public API v2. The API key is optional; leave empty for public access.
 api:
-  base-url: "https://mctiers.asia/api/v1"
+  base-url: "https://mctiers.com/api/v2"
   api-key: ""
   refresh-seconds: 300
 

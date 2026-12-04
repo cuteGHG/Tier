@@ -39,6 +39,9 @@ final class TierParser {
 
         JsonObject object = element.getAsJsonObject();
         String tier = firstTierValue(object);
+        if (tier == null) {
+            tier = tierFromNumericRanking(object);
+        }
         if (tier != null) {
             String mode = firstString(object, "mode", "gameMode", "gamemode", "modeId", "kit");
             if (mode == null) {
@@ -65,6 +68,33 @@ final class TierParser {
             }
         }
         return null;
+    }
+
+    private static String tierFromNumericRanking(JsonObject object) {
+        if (object.has("retired") && object.get("retired").isJsonPrimitive()
+                && object.get("retired").getAsBoolean()) {
+            String peakTier = formatTier(object, "peak_tier", "peak_pos");
+            if (peakTier != null) {
+                return peakTier;
+            }
+        }
+        return formatTier(object, "tier", "pos");
+    }
+
+    private static String formatTier(JsonObject object, String tierKey, String positionKey) {
+        if (!object.has(tierKey) || !object.has(positionKey)
+                || !object.get(tierKey).isJsonPrimitive() || !object.get(positionKey).isJsonPrimitive()
+                || !object.get(tierKey).getAsJsonPrimitive().isNumber()
+                || !object.get(positionKey).getAsJsonPrimitive().isNumber()) {
+            return null;
+        }
+
+        int tier = object.get(tierKey).getAsInt();
+        int position = object.get(positionKey).getAsInt();
+        if (tier < 1 || tier > 5 || (position != 0 && position != 1)) {
+            return null;
+        }
+        return (position == 0 ? "HT" : "LT") + tier;
     }
 
     private static String firstString(JsonObject object, String... keys) {
